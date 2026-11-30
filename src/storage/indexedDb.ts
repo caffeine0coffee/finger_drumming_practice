@@ -1,0 +1,88 @@
+const DB_NAME = 'finger_drum_studio_db';
+const DB_VERSION = 1;
+const STORE_KV = 'kv';
+const STORE_SAMPLES = 'samples';
+
+export interface StoredSampleRecord {
+  padIndex: number;
+  fileName: string;
+  mimeType: string;
+  data: ArrayBuffer;
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_KV)) {
+        db.createObjectStore(STORE_KV);
+      }
+      if (!db.objectStoreNames.contains(STORE_SAMPLES)) {
+        db.createObjectStore(STORE_SAMPLES, { keyPath: 'padIndex' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function idbGet<T>(key: string): Promise<T | undefined> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_KV, 'readonly');
+    const req = tx.objectStore(STORE_KV).get(key);
+    req.onsuccess = () => resolve(req.result as T | undefined);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function idbSet<T>(key: string, value: T): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_KV, 'readwrite');
+    tx.objectStore(STORE_KV).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function idbDelete(key: string): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_KV, 'readwrite');
+    tx.objectStore(STORE_KV).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function idbSaveSample(record: StoredSampleRecord): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_SAMPLES, 'readwrite');
+    tx.objectStore(STORE_SAMPLES).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function idbGetAllSamples(): Promise<StoredSampleRecord[]> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_SAMPLES, 'readonly');
+    const req = tx.objectStore(STORE_SAMPLES).getAll();
+    req.onsuccess = () => resolve((req.result as StoredSampleRecord[]) ?? []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function idbDeleteSample(padIndex: number): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_SAMPLES, 'readwrite');
+    tx.objectStore(STORE_SAMPLES).delete(padIndex);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}

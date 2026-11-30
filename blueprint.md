@@ -10,7 +10,7 @@ Akai **MPD218** を使ったフィンガードラミングの基礎練習およ�
 - **想定OS / ハードウェア**: macOS / MacBook Air (M2)
 - **対応ブラウザ**: Chromium系デスクトップブラウザ（**Vivaldi** / Chrome / Edge）
   - 理由: Web MIDI API・Web Audio API・File System Access API を標準サポートしているため
-- **テスト補助**: MPD218未接続時でも動作確認・譜面確認ができるよう、PCキーボード（4×4配列）での代替入力をサポート
+- **テスト補助**: MPD218未接続時でも動作確認・譜面確認ができるよう、PCキーボード（4×4配列: `1-4 / Q-R / A-F / Z-V`、Shift=Accent / Alt=Ghost）での代替入力をサポート
 
 ---
 
