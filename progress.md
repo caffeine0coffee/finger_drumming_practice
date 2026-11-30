@@ -61,3 +61,5 @@
   - `MIDIMessageEvent.timeStamp` / `performance.now()` と `AudioContext.getOutputTimestamp()` を突合し、ユーザー調整可能なオフセット（-100ms〜+100ms）を反映した ms ズレ判定（Perfect ≤ ±20ms / Good ≤ ±45ms / Early / Late）とベロシティ帯判定を実装。
   - 60fps HTML5 Canvas 2D の `PracticeHudCanvas`（16ステップタイムライン＆プレイヘッド、Early/Late ms 散布図、ベロシティ帯プロット、DOM Ref直結ライブ統計）と、`PadGrid` 上の事前ターゲットガイド枠・運指ヒント（R/L/LT）表示を実装。
   - 4カテゴリー・10種類の基礎練習ドリル（タイミング精度／リズム＆ルーディメンツ／ベロシティ強弱制御／指の独立性＆運指）と、フリー演奏／基礎練習のモード切替UIを実装。`tsc -b && vite build` の成功を確認。
+- **Cloudflare Pages デプロイ設定整備**:
+  - `.node-version`（Node.js 22 固定）、`public/_headers`（`Permissions-Policy: midi=(self)`・セキュリティヘッダー・`/assets/*` 長期キャッシュ）、`public/_redirects`（SPAフォールバック）、`public/favicon.svg` を追加し、ビルド出力を検証。
