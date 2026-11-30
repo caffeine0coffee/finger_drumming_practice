@@ -8,6 +8,7 @@ import {
   VolumeX,
 } from './Icons';
 import { useAppStore } from '../store/useAppStore';
+import { usePracticeStore } from '../store/usePracticeStore';
 
 interface HeaderBarProps {
   onOpenStorageModal: () => void;
@@ -26,27 +27,63 @@ export function HeaderBar({ onOpenStorageModal }: HeaderBarProps) {
   const storageFolderName = useAppStore((s) => s.storageFolderName);
   const reconnectLocalFolder = useAppStore((s) => s.reconnectLocalFolder);
 
+  const viewMode = usePracticeStore((s) => s.viewMode);
+  const setViewMode = usePracticeStore((s) => s.setViewMode);
+
   const isMidiConnected = midiDevices.length > 0 && activeMidiDeviceId !== null;
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#111419]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="grid h-8 w-8 grid-cols-2 gap-0.5 rounded-md border border-white/10 bg-[#1a1f28] p-1">
-            <span className="rounded-[2px] bg-amber-500/80" />
-            <span className="rounded-[2px] bg-white/20" />
-            <span className="rounded-[2px] bg-white/20" />
-            <span className="rounded-[2px] bg-red-500/85" />
+        {/* Brand + Mode Switcher */}
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="grid h-8 w-8 grid-cols-2 gap-0.5 rounded-md border border-white/10 bg-[#1a1f28] p-1">
+              <span className="rounded-[2px] bg-amber-500/80" />
+              <span className="rounded-[2px] bg-white/20" />
+              <span className="rounded-[2px] bg-white/20" />
+              <span className="rounded-[2px] bg-red-500/85" />
+            </div>
+            <div>
+              <h1 className="text-sm font-semibold tracking-wide text-zinc-100">
+                FINGER DRUM STUDIO
+              </h1>
+              <p className="font-mono-tech text-[10px] tracking-wider text-zinc-500">
+                MPD218 PRACTICE WORKBENCH
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-sm font-semibold tracking-wide text-zinc-100">
-              FINGER DRUM STUDIO
-            </h1>
-            <p className="font-mono-tech text-[10px] tracking-wider text-zinc-500">
-              MPD218 PRACTICE WORKBENCH · PHASE 1
-            </p>
-          </div>
+
+          {/* Mode Tabs */}
+          <nav
+            aria-label="Practice Mode Navigation"
+            className="flex items-center rounded-lg border border-white/[0.08] bg-[#171b22] p-0.5"
+          >
+            <button
+              id="nav-mode-freeplay"
+              type="button"
+              onClick={() => setViewMode('freeplay')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                viewMode === 'freeplay'
+                  ? 'bg-zinc-100 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              フリー演奏
+            </button>
+            <button
+              id="nav-mode-practice"
+              type="button"
+              onClick={() => setViewMode('practice')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                viewMode === 'practice'
+                  ? 'bg-amber-500 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              基礎練習
+            </button>
+          </nav>
         </div>
 
         {/* Right Controls */}

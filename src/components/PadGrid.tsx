@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { DRUM_SOUNDS, midiNoteToName } from '../constants/drumSounds';
 import { PAD_TO_KEY_LABEL, VISUAL_PAD_ROWS } from '../constants/presets';
 import { padHitBus } from '../events/padHitBus';
+import { practiceBus } from '../events/practiceBus';
 import { getActivePreset, useAppStore } from '../store/useAppStore';
 import type { InputSource, PadMapping } from '../types/drum';
 
@@ -11,8 +12,8 @@ interface PadGridProps {
 
 /**
  * Akai MPD218 4x4 Hardware Pad Grid.
- * High-frequency hit illumination, velocity bar, and press animation are driven directly via
- * DOM refs subscribed to `padHitBus` to guarantee zero React re-renders during fast drumming.
+ * High-frequency hit illumination, velocity bar, press animation, and upcoming drill target guides
+ * are driven directly via DOM refs subscribed to `padHitBus` & `practiceBus` (zero React re-renders).
  */
 export function PadGrid({ onTriggerPad }: PadGridProps) {
   const presets = useAppStore((s) => s.presets);
@@ -26,14 +27,16 @@ export function PadGrid({ onTriggerPad }: PadGridProps) {
 
   const activePreset = getActivePreset({ presets, activePresetId });
 
-  // Imperative DOM refs for zero-rerender 60fps+ pad illumination
+  // Imperative DOM refs for zero-rerender 60fps+ pad illumination & practice guides
   const padElRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const glowElRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const guideElRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const handHintRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const velBarRefs = useRef<(HTMLDivElement | null)[]>([]);
   const decayTimers = useRef<Record<number, number>>({});
 
   useEffect(() => {
-    const unsub = padHitBus.subscribe((event) => {
+    const unsubHit = padHitBus.subscribe((event) => {
       const idx = event.padIndex;
       const padEl = padElRefs.current[idx];
       const glowEl = glowElRefs.current[idx];
@@ -78,8 +81,31 @@ export function PadGrid({ onTriggerPad }: PadGridProps) {
       }, 95);
     });
 
+    const unsubGuide = practiceBus.onGuide((guide) => {
+      const activeSet = new Set(guide.padIndices);
+      for (let i = 0; i < 16; i++) {
+        const guideEl = guideElRefs.current[i];
+        const hintEl = handHintRefs.current[i];
+        const isTarget = activeSet.has(i);
+        if (guideEl) {
+          guideEl.style.opacity = isTarget ? '1' : '0';
+          guideEl.style.borderColor = guide.accent ? '#f59e0b' : '#38bdf8';
+        }
+        if (hintEl) {
+          const hint = guide.handHints?.[i];
+          if (isTarget && hint) {
+            hintEl.textContent = hint;
+            hintEl.style.opacity = '1';
+          } else {
+            hintEl.style.opacity = '0';
+          }
+        }
+      }
+    });
+
     return () => {
-      unsub();
+      unsubHit();
+      unsubGuide();
       for (const timer of Object.values(decayTimers.current)) {
         window.clearTimeout(timer);
       }
@@ -158,6 +184,14 @@ export function PadGrid({ onTriggerPad }: PadGridProps) {
                 className="pointer-events-none absolute inset-0 opacity-0"
               />
 
+              {/* Imperative Upcoming Target Guide Ring (Phase 2 Practice) */}
+              <div
+                ref={(el) => {
+                  guideElRefs.current[padIndex] = el;
+                }}
+                className="pointer-events-none absolute inset-0 rounded-xl border-2 border-amber-400 opacity-0 transition-opacity duration-75"
+              />
+
               {/* Top Row: Pad Number + Sound Color Indicator + Key Hint */}
               <div className="relative z-10 flex items-center justify-between gap-1">
                 <div className="flex items-center gap-1.5">
@@ -171,6 +205,12 @@ export function PadGrid({ onTriggerPad }: PadGridProps) {
                 </div>
 
                 <div className="flex items-center gap-1">
+                  <span
+                    ref={(el) => {
+                      handHintRefs.current[padIndex] = el;
+                    }}
+                    className="rounded bg-amber-500 px-1.5 py-0.5 font-mono-tech text-[9px] font-bold text-zinc-950 opacity-0 transition-opacity duration-75"
+                  />
                   {hasCustomWav && (
                     <span
                       className="rounded bg-emerald-500/20 px-1 py-0.5 font-mono-tech text-[9px] font-semibold text-emerald-300"

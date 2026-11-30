@@ -1,7 +1,7 @@
 # Development Progress
 
 ## 現在のステータス
-- **現在のフェーズ**: Phase 1（コア基盤＆パッド演奏 MVP）完了 → Phase 2 着手待ち
+- **現在のフェーズ**: Phase 2（基礎練習モード）完了 → Phase 3 着手待ち
 - **最終更新日**: 2026-11-29
 
 ---
@@ -22,12 +22,12 @@
 - [x] File System Access API ローカルフォルダ連携＆IndexedDBフォールバック基盤
 
 ### Phase 2: 基礎練習モード
-- [ ] AudioContext 基準の Lookahead 高精度メトロノーム
-- [ ] リアルタイムタイミングズレ（ms）＆ベロシティ可視化HUD
-- [ ] タイミング精度チェックモード
-- [ ] リズムパターン・ルーディメンツ反復モード
-- [ ] ベロシティ（強弱）コントロール練習モード
-- [ ] 指の独立性・運指ドリルモード
+- [x] AudioContext 基準の Lookahead 高精度メトロノーム
+- [x] リアルタイムタイミングズレ（ms）＆ベロシティ可視化HUD
+- [x] タイミング精度チェックモード
+- [x] リズムパターン・ルーディメンツ反復モード
+- [x] ベロシティ（強弱）コントロール練習モード
+- [x] 指の独立性・運指ドリルモード
 
 ### Phase 3: 曲の練習モード
 - [ ] `@tonejs/midi` による `.mid` パース＆トラック選択
@@ -55,4 +55,9 @@
   - 3層分離（物理パッド → 受信MIDIノート → 割り当て音色）の 4×4 パッドUI＆インスペクター、標準プリセット3種（MPD218 Default / Symmetrical / Melodics Style）、重複配置、名前付きカスタムプリセット保存を実装。
   - React再レンダリングを避けた Imperative Pub/Sub バス（`padHitBus`）＋ DOM Ref 発光＆HTML5 Canvas 2D リアルタイムベロシティモニターを実装。
   - Web Audio ドラムエンジン（Acoustic / Electro 2種の標準シンセキット、ハイハット・チョーク、ベロシティ連動フィルター、パッド単位のWAV/MP3差し替え、DAW併用ミュート）を実装。
-  - File System Access API によるローカルフォルダ初期化・再接続・`presets.json` / `kits/custom/` 読み書きおよび IndexedDB フォールバック基盤を実装。`tsc -b && vite build` の成功を確認。
+  - File System Access API によるローカルフォルダ初期化・再接続・`presets.json` / `kits/custom/` 読み書きおよび IndexedDB フォールバック基盤を実装。`main` ブランチへ commit & push 完了。
+- **Phase 2 実装完了（基礎練習モード）**:
+  - `AudioContext.currentTime` を唯一の基準クロックとする Lookahead スケジューラ（25ms間隔・120ms先読み予約）による高精度メトロノーム・1小節カウントイン・お手本ガイド音予約再生を実装（`practiceEngine.ts`）。
+  - `MIDIMessageEvent.timeStamp` / `performance.now()` と `AudioContext.getOutputTimestamp()` を突合し、ユーザー調整可能なオフセット（-100ms〜+100ms）を反映した ms ズレ判定（Perfect ≤ ±20ms / Good ≤ ±45ms / Early / Late）とベロシティ帯判定を実装。
+  - 60fps HTML5 Canvas 2D の `PracticeHudCanvas`（16ステップタイムライン＆プレイヘッド、Early/Late ms 散布図、ベロシティ帯プロット、DOM Ref直結ライブ統計）と、`PadGrid` 上の事前ターゲットガイド枠・運指ヒント（R/L/LT）表示を実装。
+  - 4カテゴリー・10種類の基礎練習ドリル（タイミング精度／リズム＆ルーディメンツ／ベロシティ強弱制御／指の独立性＆運指）と、フリー演奏／基礎練習のモード切替UIを実装。`tsc -b && vite build` の成功を確認。

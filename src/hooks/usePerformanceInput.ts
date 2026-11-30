@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { drumEngine } from '../audio/drumEngine';
+import { practiceEngine } from '../audio/practiceEngine';
 import { padHitBus } from '../events/padHitBus';
 import { attachKeyboardPadInput } from '../midi/keyboardInput';
 import { midiManager } from '../midi/midiManager';
@@ -8,9 +9,19 @@ import type { InputSource } from '../types/drum';
 
 /**
  * Connects Web MIDI input, PC keyboard fallback, and direct pointer triggers
- * to the Web Audio drum engine and imperative padHitBus without causing React re-renders.
+ * to the Web Audio drum engine, imperative padHitBus, and Phase 2 practiceEngine
+ * without causing React re-renders.
  */
 export function usePerformanceInput() {
+  const presets = useAppStore((s) => s.presets);
+  const activePresetId = useAppStore((s) => s.activePresetId);
+
+  // Keep practiceEngine aware of current pad layout for guide highlights & pad-to-sound resolution
+  useEffect(() => {
+    const activePreset = getActivePreset({ presets, activePresetId });
+    practiceEngine.setPresetPads(activePreset.pads);
+  }, [presets, activePresetId]);
+
   const triggerPad = useCallback(
     (padIndex: number, velocity: number, source: InputSource, timestamp?: number) => {
       const state = useAppStore.getState();
@@ -18,15 +29,20 @@ export function usePerformanceInput() {
       const pad = preset.pads.find((p) => p.padIndex === padIndex);
       if (!pad) return;
 
+      const ts = timestamp ?? performance.now();
       drumEngine.triggerPad(pad.padIndex, pad.soundId, velocity);
       padHitBus.emit({
         padIndex: pad.padIndex,
         midiNote: pad.midiNote,
         soundId: pad.soundId,
         velocity,
-        timestamp: timestamp ?? performance.now(),
+        timestamp: ts,
         source,
       });
+
+      if (practiceEngine.getIsRunning()) {
+        practiceEngine.evaluateHit(pad.padIndex, pad.soundId, velocity, ts);
+      }
     },
     []
   );
@@ -51,8 +67,8 @@ export function usePerformanceInput() {
 
       if (matchedPads.length === 0) return;
 
-      // Trigger sound once per unique (padIndex / soundId) and flash all matched pads
-      for (const pad of matchedPads) {
+      // Trigger sound and flash all matched pads; evaluate timing once for the primary matched pad
+      matchedPads.forEach((pad, idx) => {
         drumEngine.triggerPad(pad.padIndex, pad.soundId, midiEvent.velocity);
         padHitBus.emit({
           padIndex: pad.padIndex,
@@ -62,7 +78,11 @@ export function usePerformanceInput() {
           timestamp: midiEvent.timestamp,
           source: 'midi',
         });
-      }
+
+        if (idx === 0 && practiceEngine.getIsRunning()) {
+          practiceEngine.evaluateHit(pad.padIndex, pad.soundId, midiEvent.velocity, midiEvent.timestamp);
+        }
+      });
     });
 
     const detachKeyboard = attachKeyboardPadInput((kbEvent) => {

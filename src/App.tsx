@@ -4,17 +4,22 @@ import { HeaderBar } from './components/HeaderBar';
 import { KitControls } from './components/KitControls';
 import { PadGrid } from './components/PadGrid';
 import { PadInspector } from './components/PadInspector';
+import { PracticeHudCanvas } from './components/PracticeHudCanvas';
+import { PracticePanel } from './components/PracticePanel';
 import { PresetBar } from './components/PresetBar';
 import { StorageModal } from './components/StorageModal';
 import { VelocityMeterCanvas } from './components/VelocityMeterCanvas';
 import { usePerformanceInput } from './hooks/usePerformanceInput';
 import { useAppStore } from './store/useAppStore';
+import { usePracticeStore } from './store/usePracticeStore';
 
 export function App() {
   const initializeApp = useAppStore((s) => s.initializeApp);
   const midiError = useAppStore((s) => s.midiError);
   const storageNotice = useAppStore((s) => s.storageNotice);
   const clearStorageNotice = useAppStore((s) => s.clearStorageNotice);
+
+  const viewMode = usePracticeStore((s) => s.viewMode);
 
   const [storageModalOpen, setStorageModalOpen] = useState(false);
 
@@ -59,19 +64,40 @@ export function App() {
 
         {/* 2-Column Studio Grid */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
-          {/* Left / Main Stage: Preset Bar + Velocity Monitor + 4x4 Pad Grid */}
+          {/* Left / Main Stage */}
           <div className="flex flex-col gap-4 lg:col-span-7 xl:col-span-8">
-            <PresetBar />
-            <VelocityMeterCanvas />
-            <div className="mx-auto w-full max-w-[600px] lg:max-w-[620px]">
-              <PadGrid onTriggerPad={triggerPad} />
-            </div>
+            {viewMode === 'practice' ? (
+              <>
+                <PracticeHudCanvas />
+                <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
+                  <PadGrid onTriggerPad={triggerPad} />
+                </div>
+                <PresetBar />
+              </>
+            ) : (
+              <>
+                <PresetBar />
+                <VelocityMeterCanvas />
+                <div className="mx-auto w-full max-w-[600px] lg:max-w-[620px]">
+                  <PadGrid onTriggerPad={triggerPad} />
+                </div>
+              </>
+            )}
           </div>
 
-          {/* Right Side Rack: Pad Inspector + Sound Engine Controls */}
+          {/* Right Side Rack */}
           <aside className="flex flex-col gap-4 lg:col-span-5 xl:col-span-4">
-            <PadInspector onTriggerPad={triggerPad} />
-            <KitControls />
+            {viewMode === 'practice' ? (
+              <>
+                <PracticePanel />
+                <KitControls />
+              </>
+            ) : (
+              <>
+                <PadInspector onTriggerPad={triggerPad} />
+                <KitControls />
+              </>
+            )}
           </aside>
         </div>
       </main>
