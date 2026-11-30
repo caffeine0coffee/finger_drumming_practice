@@ -25,7 +25,7 @@ Akai **MPD218** を使ったフィンガードラミングの基礎練習およ�
 | **MIDI入出力 / 解析** | Web MIDI API / `@tonejs/midi` | MPD218からの低遅延入力、`*.mid` のテンポマップ・トラック・ノート解析 |
 | **オーディオエンジン** | Web Audio API | 低遅延のドラム発音、Lookaheadスケジューラによる高精度メトロノーム・ガイド再生 |
 | **データ永続化** | File System Access API + IndexedDB（補助） | Macのローカルフォルダで曲・音源・履歴を直接管理。IndexedDBはフォルダハンドル記憶とフォールバック用途 |
-| **ホスティング / 配信** | Cloudflare Pages（静的SPA） | HTTPS標準対応でWeb MIDI / File System Access APIのセキュアコンテキストを満たし、GitHub連携で自動デプロイ |
+| **ホスティング / 配信** | Cloudflare Workers（Static Assets） | HTTPS標準対応でWeb MIDI / File System Access APIのセキュアコンテキストを満たし、`wrangler.jsonc`＋GitHub連携で自動デプロイ |
 
 ---
 
