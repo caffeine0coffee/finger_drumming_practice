@@ -95,6 +95,18 @@ export function HeaderBar({ onOpenStorageModal }: HeaderBarProps) {
             >
               曲の練習
             </button>
+            <button
+              id="nav-mode-library"
+              type="button"
+              onClick={() => setViewMode('library')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                viewMode === 'library'
+                  ? 'bg-emerald-500 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              ライブラリ・記録
+            </button>
           </nav>
         </div>
 

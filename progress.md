@@ -1,8 +1,8 @@
 # Development Progress
 
 ## 現在のステータス
-- **現在のフェーズ**: Phase 3（曲の練習モード）完了 → Phase 4 着手待ち
-- **最終更新日**: 2026-11-30
+- **現在のフェーズ**: Phase 4（ライブラリ管理＆成長記録）完了 — 全フェーズ (Phase 0〜4) 実装完了
+- **最終更新日**: 2026-12-01
 
 ---
 
@@ -37,12 +37,18 @@
 - [x] ウェイトモード（正しいパッド入力まで一時停止）
 
 ### Phase 4: ライブラリ管理＆成長記録
-- [ ] ローカルフォルダ（`songs/`, `kits/`, `presets.json`, `history.json`）読み書きUI
-- [ ] 演奏スコア集計・履歴保存＆振り返りグラフ画面
+- [x] ローカルフォルダ（`songs/`, `kits/`, `presets.json`, `history.json`）読み書きUI
+- [x] 演奏スコア集計・履歴保存＆振り返りグラフ画面
 
 ---
 
 ## 対応履歴 (Changelog)
+
+### 2026-12-01
+- **Phase 4 実装完了（ライブラリ管理＆成長記録）**:
+  - `indexedDb.ts` をスキーマ v2（`songs` / `kits` ストア追加）へ拡張し、`storageManager.ts` に `songs/<slug>/`（`chart.mid`・`backing.*`・`meta.json` および直下単体 `.mid` スキャン）、`kits/<kit-id>/`（名前付きカスタムキット保存・切替・削除）、`history.json` の読み書きCRUDを実装（File System Access API＋IndexedDBフォールバック両対応）。
+  - `useLibraryStore.ts` を新設し、基礎練習（`usePracticeStore.ts`）および曲の練習（`useSongStore.ts`）の停止・完走時に5ヒット以上のセッションを自動で `history.json` に記録。さらに曲練習画面からライブラリへの保存・`meta.json` 設定更新・手動スコア記録に対応。
+  - 「ライブラリ・記録」ビュー（`LibraryWorkspace.tsx`）をナビゲーションに追加し、達成率 (%)・平均タイミングズレ (ms, ±20ms帯付き) の Canvas 2D 推移グラフ＋走り/モタリ傾向分析＋履歴テーブル＋JSON出力（`HistoryAnalyticsView.tsx`）および曲・キット・プリセット管理UI（`LibraryManagerView.tsx`）を実装。
 
 ### 2026-11-30
 - **Phase 3 実装完了（曲の練習モード）**:

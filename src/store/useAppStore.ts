@@ -120,6 +120,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       customSampleNames: sampleNames,
     });
 
+    // Load songs, kits, and practice history from active storage
+    const { useLibraryStore } = await import('./useLibraryStore');
+    void useLibraryStore.getState().refreshAll();
+
     // 2. Initialize Web MIDI
     midiManager.onDevicesChange((devices, activeDeviceId) => {
       get().setMidiDevices(devices, activeDeviceId);
@@ -286,6 +290,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         customSampleNames: sampleNames,
         storageNotice: `ローカルフォルダ「${status.folderName}」を接続しました`,
       });
+      const { useLibraryStore } = await import('./useLibraryStore');
+      void useLibraryStore.getState().refreshAll();
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       const msg = err instanceof Error ? err.message : 'フォルダ選択に失敗しました';
@@ -318,6 +324,8 @@ export const useAppStore = create<AppState>((set, get) => ({
           customSampleNames: sampleNames,
           storageNotice: `「${status.folderName}」に再接続しました`,
         });
+        const { useLibraryStore } = await import('./useLibraryStore');
+        void useLibraryStore.getState().refreshAll();
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : '再接続に失敗しました';
@@ -332,6 +340,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       storageFolderName: status.folderName,
       storageNotice: 'ローカルフォルダ連携を解除し、ブラウザ保存モードに切り替えました',
     });
+    const { useLibraryStore } = await import('./useLibraryStore');
+    void useLibraryStore.getState().refreshAll();
   },
 
   clearStorageNotice: () => set({ storageNotice: null }),

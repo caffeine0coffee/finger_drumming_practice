@@ -80,10 +80,10 @@ export function StorageModal({ open, onClose }: StorageModalProps) {
             管理フォルダ構成 (自動初期化)
           </div>
           <pre className="overflow-x-auto text-zinc-300">{`<選択フォルダ>/
-├── songs/         # 曲の .mid / バッキング音源 (Phase 3)
-├── kits/          # カスタムワンショット WAV / MP3
+├── songs/         # 曲の .mid / バッキング音源 / meta.json
+├── kits/          # カスタムワンショット WAV / MP3 + kit.json
 ├── presets.json   # MPD218 パッド配列プリセット
-└── history.json   # 練習スコア・タイミング履歴 (Phase 4)`}</pre>
+└── history.json   # 練習スコア・タイミング傾向履歴`}</pre>
         </div>
 
         {/* Actions */}

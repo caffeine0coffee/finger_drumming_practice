@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { HeaderBar } from './components/HeaderBar';
 import { KitControls } from './components/KitControls';
+import { LibraryWorkspace } from './components/LibraryWorkspace';
 import { PadGrid } from './components/PadGrid';
 import { PadInspector } from './components/PadInspector';
 import { PracticeHudCanvas } from './components/PracticeHudCanvas';
@@ -64,57 +65,61 @@ export function App() {
           </div>
         )}
 
-        {/* 2-Column Studio Grid */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
-          {/* Left / Main Stage */}
-          <div className="flex flex-col gap-4 lg:col-span-7 xl:col-span-8">
-            {viewMode === 'song' ? (
-              <>
-                <SongTimelineCanvas />
-                <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
-                  <PadGrid onTriggerPad={triggerPad} />
-                </div>
-                <PresetBar />
-              </>
-            ) : viewMode === 'practice' ? (
-              <>
-                <PracticeHudCanvas />
-                <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
-                  <PadGrid onTriggerPad={triggerPad} />
-                </div>
-                <PresetBar />
-              </>
-            ) : (
-              <>
-                <PresetBar />
-                <VelocityMeterCanvas />
-                <div className="mx-auto w-full max-w-[600px] lg:max-w-[620px]">
-                  <PadGrid onTriggerPad={triggerPad} />
-                </div>
-              </>
-            )}
-          </div>
+        {viewMode === 'library' ? (
+          <LibraryWorkspace onOpenStorageModal={() => setStorageModalOpen(true)} />
+        ) : (
+          /* 2-Column Studio Grid */
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
+            {/* Left / Main Stage */}
+            <div className="flex flex-col gap-4 lg:col-span-7 xl:col-span-8">
+              {viewMode === 'song' ? (
+                <>
+                  <SongTimelineCanvas />
+                  <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
+                    <PadGrid onTriggerPad={triggerPad} />
+                  </div>
+                  <PresetBar />
+                </>
+              ) : viewMode === 'practice' ? (
+                <>
+                  <PracticeHudCanvas />
+                  <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
+                    <PadGrid onTriggerPad={triggerPad} />
+                  </div>
+                  <PresetBar />
+                </>
+              ) : (
+                <>
+                  <PresetBar />
+                  <VelocityMeterCanvas />
+                  <div className="mx-auto w-full max-w-[600px] lg:max-w-[620px]">
+                    <PadGrid onTriggerPad={triggerPad} />
+                  </div>
+                </>
+              )}
+            </div>
 
-          {/* Right Side Rack */}
-          <aside className="flex flex-col gap-4 lg:col-span-5 xl:col-span-4">
-            {viewMode === 'song' ? (
-              <>
-                <SongControlPanel />
-                <KitControls />
-              </>
-            ) : viewMode === 'practice' ? (
-              <>
-                <PracticePanel />
-                <KitControls />
-              </>
-            ) : (
-              <>
-                <PadInspector onTriggerPad={triggerPad} />
-                <KitControls />
-              </>
-            )}
-          </aside>
-        </div>
+            {/* Right Side Rack */}
+            <aside className="flex flex-col gap-4 lg:col-span-5 xl:col-span-4">
+              {viewMode === 'song' ? (
+                <>
+                  <SongControlPanel />
+                  <KitControls />
+                </>
+              ) : viewMode === 'practice' ? (
+                <>
+                  <PracticePanel />
+                  <KitControls />
+                </>
+              ) : (
+                <>
+                  <PadInspector onTriggerPad={triggerPad} />
+                  <KitControls />
+                </>
+              )}
+            </aside>
+          </div>
+        )}
       </main>
 
       <StorageModal open={storageModalOpen} onClose={() => setStorageModalOpen(false)} />

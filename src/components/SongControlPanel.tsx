@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AudioLines,
+  BookmarkCheck,
   FileMusic,
   Hand,
   Headphones,
@@ -8,6 +9,7 @@ import {
   Play,
   Repeat,
   RotateCcw,
+  Save,
   Square,
   Timer,
   Trash2,
@@ -34,9 +36,12 @@ const TEMPO_PRESETS = [0.7, 0.85, 1.0, 1.15];
 export function SongControlPanel() {
   const song = useSongStore((s) => s.song);
   const selectedTrackIndex = useSongStore((s) => s.selectedTrackIndex);
+  const activeLibrarySongSlug = useSongStore((s) => s.activeLibrarySongSlug);
+  const loadedMidiFile = useSongStore((s) => s.loadedMidiFile);
   const isPlaying = useSongStore((s) => s.isPlaying);
   const isWaiting = useSongStore((s) => s.isWaiting);
   const loadError = useSongStore((s) => s.loadError);
+  const songNotice = useSongStore((s) => s.songNotice);
 
   const backingFileName = useSongStore((s) => s.backingFileName);
   const backingVolume = useSongStore((s) => s.backingVolume);
@@ -60,6 +65,9 @@ export function SongControlPanel() {
   const selectTrack = useSongStore((s) => s.selectTrack);
   const loadBackingFile = useSongStore((s) => s.loadBackingFile);
   const clearBackingFile = useSongStore((s) => s.clearBackingFile);
+  const saveCurrentSongToLibrary = useSongStore((s) => s.saveCurrentSongToLibrary);
+  const saveCurrentMetaToLibrary = useSongStore((s) => s.saveCurrentMetaToLibrary);
+  const saveCurrentScoreToHistory = useSongStore((s) => s.saveCurrentScoreToHistory);
 
   const togglePlayPause = useSongStore((s) => s.togglePlayPause);
   const stopSong = useSongStore((s) => s.stopSong);
@@ -82,10 +90,17 @@ export function SongControlPanel() {
   const toggleWaitMode = useSongStore((s) => s.toggleWaitMode);
   const resetSongStats = useSongStore((s) => s.resetSongStats);
   const clearLoadError = useSongStore((s) => s.clearLoadError);
+  const clearSongNotice = useSongStore((s) => s.clearSongNotice);
 
   const midiInputRef = useRef<HTMLInputElement | null>(null);
   const backingInputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
+
+  useEffect(() => {
+    if (!songNotice) return;
+    const t = window.setTimeout(() => clearSongNotice(), 4000);
+    return () => window.clearTimeout(t);
+  }, [songNotice, clearSongNotice]);
 
   const maxBar = Math.max(1, song.bars.length);
   const effectiveBpm = Math.round(song.initialBpm * tempoRate);
@@ -203,11 +218,20 @@ export function SongControlPanel() {
         </div>
       </div>
 
-      {/* Error Notice */}
+      {/* Error / Info Notices */}
       {loadError && (
         <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
           <span>{loadError}</span>
           <button type="button" onClick={clearLoadError} className="text-red-300 hover:text-red-100">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {songNotice && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+          <span>{songNotice}</span>
+          <button type="button" onClick={clearSongNotice} className="text-emerald-300 hover:text-emerald-100">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -241,6 +265,47 @@ export function SongControlPanel() {
           >
             <Upload className="h-3.5 w-3.5 text-zinc-400" />
             <span>伴奏音源読込</span>
+          </button>
+        </div>
+
+        {/* Save to Library / Update meta.json / Manual Score Record */}
+        <div className="grid grid-cols-2 gap-2">
+          {activeLibrarySongSlug ? (
+            <button
+              id="song-save-meta-btn"
+              type="button"
+              onClick={() => void saveCurrentMetaToLibrary()}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-200 transition-colors hover:bg-emerald-500/20"
+            >
+              <Save className="h-3 w-3" />
+              <span>設定保存 (meta)</span>
+            </button>
+          ) : (
+            <button
+              id="song-save-library-btn"
+              type="button"
+              disabled={!loadedMidiFile}
+              onClick={() => void saveCurrentSongToLibrary()}
+              title={
+                loadedMidiFile
+                  ? '現在のMIDI＋伴奏＋設定をライブラリ (songs/) に保存'
+                  : '.midファイルを読み込むとライブラリへ保存できます'
+              }
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#161a22] px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 transition-colors hover:border-white/20 disabled:opacity-40"
+            >
+              <Save className="h-3 w-3" />
+              <span>ライブラリ保存</span>
+            </button>
+          )}
+
+          <button
+            id="song-save-score-btn"
+            type="button"
+            onClick={() => void saveCurrentScoreToHistory()}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#161a22] px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 transition-colors hover:border-white/20"
+          >
+            <BookmarkCheck className="h-3 w-3 text-emerald-400" />
+            <span>スコア記録</span>
           </button>
         </div>
 
