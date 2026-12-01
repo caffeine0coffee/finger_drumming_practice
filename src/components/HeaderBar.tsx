@@ -83,6 +83,18 @@ export function HeaderBar({ onOpenStorageModal }: HeaderBarProps) {
             >
               基礎練習
             </button>
+            <button
+              id="nav-mode-song"
+              type="button"
+              onClick={() => setViewMode('song')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                viewMode === 'song'
+                  ? 'bg-sky-500 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              曲の練習
+            </button>
           </nav>
         </div>
 

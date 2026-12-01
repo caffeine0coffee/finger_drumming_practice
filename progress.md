@@ -1,8 +1,8 @@
 # Development Progress
 
 ## 現在のステータス
-- **現在のフェーズ**: Phase 2（基礎練習モード）完了 → Phase 3 着手待ち
-- **最終更新日**: 2026-11-29
+- **現在のフェーズ**: Phase 3（曲の練習モード）完了 → Phase 4 着手待ち
+- **最終更新日**: 2026-11-30
 
 ---
 
@@ -30,11 +30,11 @@
 - [x] 指の独立性・運指ドリルモード
 
 ### Phase 3: 曲の練習モード
-- [ ] `@tonejs/midi` による `.mid` パース＆トラック選択
-- [ ] HTML5 Canvas 2D による横スクロール・タイムライン＋4×4パッド連動ハイライト
-- [ ] バッキング音源（MP3/WAV）同期再生・ピッチ維持BPM変更・オフセット微調整
-- [ ] A-B区間ループ＆パート別絞り込み機能
-- [ ] ウェイトモード（正しいパッド入力まで一時停止）
+- [x] `@tonejs/midi` による `.mid` パース＆トラック選択
+- [x] HTML5 Canvas 2D による横スクロール・タイムライン＋4×4パッド連動ハイライト
+- [x] バッキング音源（MP3/WAV）同期再生・ピッチ維持BPM変更・オフセット微調整
+- [x] A-B区間ループ＆パート別絞り込み機能
+- [x] ウェイトモード（正しいパッド入力まで一時停止）
 
 ### Phase 4: ライブラリ管理＆成長記録
 - [ ] ローカルフォルダ（`songs/`, `kits/`, `presets.json`, `history.json`）読み書きUI
@@ -43,6 +43,13 @@
 ---
 
 ## 対応履歴 (Changelog)
+
+### 2026-11-30
+- **Phase 3 実装完了（曲の練習モード）**:
+  - `@tonejs/midi` を導入し、標準MIDIファイル（`.mid`）のテンポマップ・拍子記号・小節境界・GMドラムノートマッピング解析およびドラムトラック自動優先選択（＋手動トラック切替）を実装（`src/midi/songParser.ts`）。即座に動作確認できる内蔵デモ曲3曲（`src/constants/demoSongs.ts`）も同梱。
+  - `AudioContext.currentTime` を唯一の基準クロックとする `SongEngine`（`src/audio/songEngine.ts`）を実装。Lookahead メトロノーム・カウントイン・お手本ガイド音、および `HTMLAudioElement` (`preservesPitch = true`) → `MediaElementAudioSourceNode` 経由のピッチ維持テンポ変更（50%〜150%）＆バッキング音源同期再生・頭出しオフセット調整に対応。
+  - 60fps HTML5 Canvas 2D の横スクロール・タイムライン（`src/components/SongTimelineCanvas.tsx`）と DOM Ref 直結のゼロ再レンダリング・スコアHUD、インタラクティブシークバー、4×4 パッドグリッド連動事前ハイライトを実装。
+  - A-B区間ループ、パート別絞り込み（Kick / Snare / Hi-Hat / Tom / Cymbal / Perc）、および同時打ち和音クラスター対応のウェイトモード（正しいパッドを叩くまで一時停止＆再開）を `SongControlPanel`（`src/components/SongControlPanel.tsx`）に統合。
 
 ### 2026-11-29
 - **設計確定**: MacBook Air M2 + MPD218 + Chromium系ブラウザ（Vivaldi / Chrome / Edge）向けのフィンガードラミング練習アプリの要件・アーキテクチャを確定。

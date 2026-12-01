@@ -1,6 +1,6 @@
 import type { DrumSoundId } from './drum';
 
-export type AppViewMode = 'freeplay' | 'practice';
+export type AppViewMode = 'freeplay' | 'practice' | 'song';
 
 export type DrillCategory = 'timing' | 'rudiments' | 'velocity' | 'independence';
 

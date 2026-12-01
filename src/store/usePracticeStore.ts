@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { getDrillById, PRACTICE_DRILLS } from '../constants/drills';
 import { practiceEngine } from '../audio/practiceEngine';
+import { songEngine } from '../audio/songEngine';
 import type { AppViewMode, DrillCategory } from '../types/practice';
 
 interface PracticeState {
@@ -50,8 +51,10 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   setViewMode: (mode) => {
     if (mode !== 'practice' && get().isRunning) {
       practiceEngine.stop();
-      set({ viewMode: mode, isRunning: false });
-      return;
+      set({ isRunning: false });
+    }
+    if (mode !== 'song' && songEngine.getIsPlaying()) {
+      songEngine.pause();
     }
     set({ viewMode: mode });
   },

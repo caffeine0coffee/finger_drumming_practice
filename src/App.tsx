@@ -7,6 +7,8 @@ import { PadInspector } from './components/PadInspector';
 import { PracticeHudCanvas } from './components/PracticeHudCanvas';
 import { PracticePanel } from './components/PracticePanel';
 import { PresetBar } from './components/PresetBar';
+import { SongControlPanel } from './components/SongControlPanel';
+import { SongTimelineCanvas } from './components/SongTimelineCanvas';
 import { StorageModal } from './components/StorageModal';
 import { VelocityMeterCanvas } from './components/VelocityMeterCanvas';
 import { usePerformanceInput } from './hooks/usePerformanceInput';
@@ -66,7 +68,15 @@ export function App() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
           {/* Left / Main Stage */}
           <div className="flex flex-col gap-4 lg:col-span-7 xl:col-span-8">
-            {viewMode === 'practice' ? (
+            {viewMode === 'song' ? (
+              <>
+                <SongTimelineCanvas />
+                <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
+                  <PadGrid onTriggerPad={triggerPad} />
+                </div>
+                <PresetBar />
+              </>
+            ) : viewMode === 'practice' ? (
               <>
                 <PracticeHudCanvas />
                 <div className="mx-auto w-full max-w-[580px] lg:max-w-[600px]">
@@ -87,7 +97,12 @@ export function App() {
 
           {/* Right Side Rack */}
           <aside className="flex flex-col gap-4 lg:col-span-5 xl:col-span-4">
-            {viewMode === 'practice' ? (
+            {viewMode === 'song' ? (
+              <>
+                <SongControlPanel />
+                <KitControls />
+              </>
+            ) : viewMode === 'practice' ? (
               <>
                 <PracticePanel />
                 <KitControls />

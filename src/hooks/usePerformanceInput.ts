@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { drumEngine } from '../audio/drumEngine';
 import { practiceEngine } from '../audio/practiceEngine';
+import { songEngine } from '../audio/songEngine';
 import { padHitBus } from '../events/padHitBus';
 import { attachKeyboardPadInput } from '../midi/keyboardInput';
 import { midiManager } from '../midi/midiManager';
@@ -9,17 +10,18 @@ import type { InputSource } from '../types/drum';
 
 /**
  * Connects Web MIDI input, PC keyboard fallback, and direct pointer triggers
- * to the Web Audio drum engine, imperative padHitBus, and Phase 2 practiceEngine
+ * to the Web Audio drum engine, imperative padHitBus, practiceEngine, and songEngine
  * without causing React re-renders.
  */
 export function usePerformanceInput() {
   const presets = useAppStore((s) => s.presets);
   const activePresetId = useAppStore((s) => s.activePresetId);
 
-  // Keep practiceEngine aware of current pad layout for guide highlights & pad-to-sound resolution
+  // Keep practiceEngine & songEngine aware of current pad layout for guide highlights & sound resolution
   useEffect(() => {
     const activePreset = getActivePreset({ presets, activePresetId });
     practiceEngine.setPresetPads(activePreset.pads);
+    songEngine.setPresetPads(activePreset.pads);
   }, [presets, activePresetId]);
 
   const triggerPad = useCallback(
@@ -42,6 +44,8 @@ export function usePerformanceInput() {
 
       if (practiceEngine.getIsRunning()) {
         practiceEngine.evaluateHit(pad.padIndex, pad.soundId, velocity, ts);
+      } else if (songEngine.getIsPlaying()) {
+        songEngine.evaluateHit(pad.padIndex, pad.soundId, velocity, ts);
       }
     },
     []
@@ -79,8 +83,12 @@ export function usePerformanceInput() {
           source: 'midi',
         });
 
-        if (idx === 0 && practiceEngine.getIsRunning()) {
-          practiceEngine.evaluateHit(pad.padIndex, pad.soundId, midiEvent.velocity, midiEvent.timestamp);
+        if (idx === 0) {
+          if (practiceEngine.getIsRunning()) {
+            practiceEngine.evaluateHit(pad.padIndex, pad.soundId, midiEvent.velocity, midiEvent.timestamp);
+          } else if (songEngine.getIsPlaying()) {
+            songEngine.evaluateHit(pad.padIndex, pad.soundId, midiEvent.velocity, midiEvent.timestamp);
+          }
         }
       });
     });
